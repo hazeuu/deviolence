@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Phát Hiện Hành Vi Bạo Lực</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Hệ Thống Phát Hiện Hành Vi Bạo Lực</h1>
+            <p>Sử dụng AI để phân tích và phát hiện hành vi bạo lực qua hình ảnh và video</p>
+        </div>
+
+        <!-- Selection Screen -->
+        <div class="selection-screen" id="selectionScreen">
+            <div class="selection-card">
+                <h2>Chọn Phương Thức Phân Tích</h2>
+                <div class="selection-buttons">
+                    <button onclick="showUploadSection()" class="selection-btn upload-btn">
+                        <div class="btn-icon">📁</div>
+                        <div class="btn-title">Tải Lên Hình Ảnh</div>
+                        <div class="btn-desc">Chọn hình ảnh từ thiết bị của bạn</div>
+                    </button>
+                    <button onclick="showCameraSection()" class="selection-btn camera-btn">
+                        <div class="btn-icon">📷</div>
+                        <div class="btn-title">Camera Thời Gian Thực</div>
+                        <div class="btn-desc">Sử dụng camera để chụp và phân tích</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Image Section -->
+        <div class="main-content" id="uploadSection" style="display: none;">
+            <div class="card">
+                <div class="section-header">
+                    <button onclick="backToSelection()" class="back-btn">← Quay lại</button>
+                    <h2>Tải Lên Hình Ảnh</h2>
+                </div>
+                <form method="POST" enctype="multipart/form-data" id="uploadForm" class="upload-form">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="file-input-wrapper">
+                            <input type="file" name="image" id="fileInput" accept="image/*" required>
+                            <label for="fileInput" class="file-input-label">
+                                📁 Chọn Hình Ảnh
+                            </label>
+                        </div>
+                        <p style="margin-top: 15px; color: #666;">hoặc kéo thả hình ảnh vào đây</p>
+                        <img id="previewImg" class="preview-image" alt="Preview">
+                    </div>
+                    <button type="submit" class="btn btn-primary">🔍 Phân Tích Hình Ảnh</button>
+                </form>
+                <div class="loading" id="uploadLoading">
+                    <div class="spinner"></div>
+                    <p>Đang phân tích hình ảnh...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Section -->
+        <div class="main-content" id="cameraSection" style="display: none;">
+            <div class="card">
+                <div class="section-header">
+                    <button onclick="backToSelection()" class="back-btn">← Quay lại</button>
+                    <h2>Camera Thời Gian Thực</h2>
+                </div>
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                </div>
+                <div class="camera-controls">
+                    <button onclick="startCamera()" class="btn btn-success">▶️ Bật Camera</button>
+                    <button onclick="closeCamera()" class="btn btn-danger">⏹️ Tắt Camera</button>
+                </div>
+                <button onclick="captureAndAnalyze()" class="btn btn-primary" style="margin-top: 15px; display: none;" id="captureBtn">
+                    📸 Chụp & Phân Tích
+                </button>
+                <div class="loading" id="cameraLoading">
+                    <div class="spinner"></div>
+                    <p>Đang phân tích...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-section" id="resultSection">
+            <h2 class="result-header">📊 Kết Quả Phân Tích</h2>
+            <div class="result-box" id="resultBox">
+                <div class="result-icon" id="resultIcon">🔍</div>
+                <div class="result-info">
+                    <div class="result-label" id="resultLabel">Đang phân tích...</div>
+                    <div class="result-confidence" id="resultConfidence"></div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill" style="width: 0%">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load external JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <!-- Initialize result from server (Jinja2 template) -->
+    {% if result %}
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            const confidenceValue = {{ confidence if confidence else 0 }};
+            showResult('{{ result }}', confidenceValue);
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
